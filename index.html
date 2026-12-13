@@ -38,7 +38,7 @@
     <figure class="demo">
       <div data-demo="twopoint"></div>
       <figcaption><b>Figure 1.</b> The left point is the likelier source of the noisy point, yet the denoiser returns the
-        weighted average. Play, drag the noisy point, or change the noise.</figcaption>
+        weighted average. Play or drag the noisy point.</figcaption>
     </figure>
 
     <p>I use this instead of the lab's lookup table, which averages the noise observed in bins of \(z_t\): with a
@@ -46,8 +46,7 @@
 
     <figure class="demo">
       <div data-demo="trajectory" data-n="6"></div>
-      <figcaption><b>Figure 2.</b> Orange lines run from Gaussian noise (t = 100, bottom) to samples (t = 0, top) for N
-        training points (ticks); dots mark collapse steps. Drag N; hover a line.</figcaption>
+      <figcaption><b>Figure 2.</b> Trajectories from Gaussian noise (t = 100, bottom) to samples (t = 0, top) for N training points (ticks); dots mark collapse steps.</figcaption>
     </figure>
 
     <h2>Where the samples collapse</h2>
@@ -68,7 +67,7 @@
 
     <figure class="demo">
       <div data-demo="disjoint" data-n="3"></div>
-      <figcaption><b>Figure 3.</b> Two denoisers from disjoint training sets, same 300 noises, DDIM. Dots on the diagonal mean the same sample; click one to follow it on the right.</figcaption>
+      <figcaption><b>Figure 3.</b> Two denoisers from disjoint training sets, same 300 noises, DDIM. Dots on the diagonal mean the same sample; click one to follow it.</figcaption>
     </figure>
 
     <h2>Same noise, different data</h2>
@@ -99,11 +98,11 @@
     </figure>
     <figure class="static">
       <img src="assets/fig4_filmstrip.png" alt="The denoiser's estimate of the clean image at increasing signal-to-noise ratio for four CIFAR-10 samples, next to each final sample and its nearest training image" loading="lazy">
-      <figcaption><b>Figure 6.</b> x̂<sub>0</sub> along four CIFAR-10 sampling paths, the final sample, and its nearest training image.</figcaption>
+      <figcaption><b>Figure 6.</b> x̂<sub>0</sub> along four CIFAR-10 paths, then the sample and its nearest training image.</figcaption>
     </figure>
     <figure class="static">
       <img src="assets/fig5_disjoint_cifar.png" alt="Final samples of two perfect denoisers built from disjoint halves of CIFAR-10, started from the same eight noises" loading="lazy">
-      <figcaption><b>Figure 7.</b> Figure 3's test on CIFAR-10: disjoint halves (25,000 images each), same eight noises.</figcaption>
+      <figcaption><b>Figure 7.</b> Figure 3's test on CIFAR-10 (25,000 images per model).</figcaption>
     </figure>
 
     <h2>So what?</h2>
