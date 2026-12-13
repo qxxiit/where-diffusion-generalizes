@@ -28,6 +28,7 @@ class Counter(HTMLParser):
 def words(text):
     text = re.sub(r'\$\$.*?\$\$', ' MATH ', text, flags=re.S)   # a display equation counts as one word
     text = re.sub(r'\$[^$]+\$', ' MATH ', text)
+    text = re.sub(r'\\\((.*?)\\\)', ' MATH ', text, flags=re.S)       # inline \( ... \) counts as one word
     return [w for w in re.split(r'\s+', text) if re.search(r'[A-Za-z0-9가-힣]', w)]
 
 html = open('index.html', encoding='utf-8').read()

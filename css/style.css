@@ -69,6 +69,7 @@ code { font-size: 0.85em; background: var(--surface-2); padding: 1px 5px; border
   background: var(--todo-bg); border: 1px dashed var(--todo-border);
   border-radius: 8px; padding: 12px 14px; margin: 0 0 1em; color: var(--text-primary);
 }
+.todo-inline { font-family: var(--sans); font-size: 0.85em; background: var(--todo-bg); border: 1px dashed var(--todo-border); border-radius: 4px; padding: 0 4px; }
 .todo::before { content: "TODO (your text) — "; font-weight: 600; }
 
 /* ---------- figures ---------- */

@@ -95,7 +95,7 @@
       this.root = root;
       this.M = 600;          // samples used for histogram + readouts
       this.MSHOW = 24;       // trajectories drawn
-      this.state = { nIdx: Number(root.dataset.n || 3), mode: 'ddpm', theta: 0.9, dataSeed: 1, noiseSeed: 5, tView: T };
+      this.state = { nIdx: Number(root.dataset.n || 3), mode: 'ddim', theta: 0.9, dataSeed: 1, noiseSeed: 5, tView: T };
       this.hover = null;
       this.build();
       this.newPool(); this.newNoise();

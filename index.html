@@ -13,59 +13,81 @@
 <main>
   <header class="post-header">
     <h1>Where a Diffusion Model Starts to Generalize</h1>
-    <p class="dek todo">One-sentence subtitle: the claim a reader should leave with.</p>
+    <p class="dek">As the training set grows, when does a perfectly trained denoiser lock onto a single training point, and how does that moment move?</p>
     <div class="byline">YOUR NAME · Principles of Deep Learning (POSTECH, Fall 2026) · December 2026</div>
   </header>
 
   <article>
-    <!-- ============ 1. The puzzle ============ -->
-    <div class="todo">The puzzle. Lecture slide 51: with a finite training set, the best possible denoiser
-      only reproduces training points. The 12/1 discussion asked "why is predicting noise enough?". Where does that leave us?
-      What exactly does "where" mean in this post (N on one axis, t on the other)?</div>
+    <p>Given a finite training set, the noise-prediction loss of a diffusion model has an exact minimiser: a weighted
+      average of the training points (lecture slide 51). It is <em>perfect</em>: no other function has a lower mean
+      squared error over the training points and every Gaussian noise added to them. Yet a model this perfect can only
+      give the training points back.</p>
+    <p>So instead of asking why real models generalize, I ask a narrower question. Along one sampling path, when does
+      the perfect denoiser start to put lasting weight on a single training point, and how does that moment move as
+      the number of training points <i>N</i> grows? I start in 1D, where the true distribution is known, and then
+      repeat the experiment on CIFAR-10.</p>
 
-    <!-- ============ 2. The perfectly trained denoiser ============ -->
     <h2>The perfectly trained denoiser</h2>
-    <div class="todo">Write the exact minimiser of the noise-prediction loss for N training points and say in words
-      what the weights do as t goes from 100 to 0. Mention that the figures below use the Lab 6 setup
-      (four-Gaussian mixture, T = 100, β = 0.01511) with this denoiser in place of the lookup table.</div>
-    <!-- KaTeX: inline $...$, display $$...$$. Example:
-    $$\hat{x}_0(z_t)=\sum_{i=1}^{N} w_i(z_t)\,x_i,\qquad
-      w_i(z_t)=\mathrm{softmax}_i\!\left(-\frac{\lVert z_t-\sqrt{\alpha_t}\,x_i\rVert^2}{2(1-\alpha_t)}\right)$$ -->
+    <p>No network is trained. Pick a training point uniformly from \(x_1,\dots,x_N\) and noise it:
+      \(z_t=\sqrt{\bar\alpha_t}\,x_0+\sqrt{1-\bar\alpha_t}\,\varepsilon\). Having seen \(z_t=y\), the probability
+      \(w_i\) that \(x_i\) was the source depends on how close \(y\) is to \(\sqrt{\bar\alpha_t}\,x_i\), measured
+      against the noise level at step \(t\). If \(x_i\) was the source, the noise mixed in was
+      \((y-\sqrt{\bar\alpha_t}x_i)/\sqrt{1-\bar\alpha_t}\); the loss-minimising prediction is the \(w\)-weighted
+      average of these, which rearranges to</p>
+    $$\hat{x}_0(y)=\sum_{i=1}^{N} w_i\,x_i,\qquad
+      w_i=\operatorname{softmax}_i\!\left(-\frac{\lVert y-\sqrt{\bar\alpha_t}\,x_i\rVert^2}{2(1-\bar\alpha_t)}\right).$$
+    <p>I use this instead of the lab's lookup table, which averages the noise observed in bins of \(z_t\): with a
+      small <i>N</i> most bins are empty or nearly so, and that error would mix with the effect I want to measure.</p>
 
-    <!-- ============ Figure 1 ============ -->
     <figure class="demo">
-      <div data-demo="trajectory" data-n="3"></div>
-      <figcaption><b>Figure 1.</b> Each orange line starts as pure noise at t = 100 (bottom) and is denoised
-        to a sample at t = 0 (top) by the perfectly trained denoiser for N training points (ticks). A dot marks the step
-        after which a single training point keeps most of the posterior weight. Drag N; hover a line to read its weights.</figcaption>
+      <div data-demo="trajectory" data-n="6"></div>
+      <figcaption><b>Figure 1.</b> Orange lines run from Gaussian noise (t = 100, bottom) to samples (t = 0, top) under
+        the perfect denoiser for N training points (ticks). Dots mark collapse steps; the top strip compares samples with
+        the true distribution. Drag N; hover a line for its weights.</figcaption>
     </figure>
 
-    <!-- ============ 3. Where it collapses ============ -->
     <h2>Where the samples collapse</h2>
-    <div class="todo">Your prediction first, then what you saw. How do the collapse fraction and the median collapse
-      step move as N grows? Why does the last step of the sampler matter here (your t = 1 → 0 calculation)?
-      Is the large-N result generalization, or only blur?</div>
+    <p>I say a sample <b>collapses</b> at step \(t_C\) if, from \(t_C\) down to the last noisy step, one and the same
+      training point keeps a posterior weight of at least \(\theta = 0.9\), and I call that memorization. If even the
+      last noisy step fails, the sample never collapses.</p>
+    <p>My prediction was that with small <i>N</i> the weight would concentrate on a few points at low noise, leaving
+      narrow peaks around them in the final histogram. The sweep (500 DDIM samples per <i>N</i>, lab schedule)
+      disagreed: collapse is rare and late. At <i>N</i> = 5, 25% of samples collapse; at <i>N</i> = 20 only 43 of 500,
+      with a median \(t_C\) of 2; at <i>N</i> = 100, 5 of 500; at <i>N</i> = 1,000, none.</p>
+    <p>The last update explains why it is so late. It adds no fresh noise, so \(z_0=\hat{x}_0(z_1)\): the output is a
+      weighted average of training points blurred over a width of about \(\sqrt{\beta}\approx 0.12\). If neighbouring
+      training points are farther apart than that, one point dominates; if they are closer, the sample lands between them.</p>
+    <p>Landing between training points is weak evidence of generalization, though. A fairer baseline is a fresh sample
+      from the true mixture: how far is it from its nearest training point? Generated samples sit 0.015 from their
+      nearest training point at <i>N</i> = 20, against 0.021 for fresh samples, and 0.006 against 0.010 at
+      <i>N</i> = 100: closer than real data, but not copies. In 1D I cannot tell this apart from blurring the training
+      set, and whether the samples reproduce the mixture is a separate question.</p>
 
-    <!-- ============ Figure 2 ============ -->
     <figure class="demo">
       <div data-demo="disjoint" data-n="3"></div>
-      <figcaption><b>Figure 2.</b> Two denoisers built from disjoint training sets of the same size receive the same
-        300 starting noises and sample deterministically (DDIM). Left: each dot compares their final samples; dots on the
-        dashed diagonal mean both models produce the same sample. Right: one noise followed through both models; click a dot to choose it.</figcaption>
+      <figcaption><b>Figure 2.</b> Two denoisers built from disjoint training sets of size N get the same 300 starting
+        noises and sample with DDIM. Left: final sample of A against B; dots on the diagonal mean the same sample.
+        Right: one noise through both models (click a dot).</figcaption>
     </figure>
 
-    <!-- ============ 4. Disjoint test ============ -->
     <h2>Same noise, different data</h2>
-    <div class="todo">The Kadkhodaie et al. test in 1D. What pattern do you expect for small N and for large N, and why?
-      Where along t do the two paths split, and how does that relate to the collapse step in Figure 1?</div>
+    <p>Kadkhodaie et al. trained two networks on disjoint halves of a dataset; given the same noise, with enough data
+      both produced nearly the same image. Figure 2 runs this test on the perfect denoiser. I expected the dots to move
+      onto the diagonal as <i>N</i> grows: <span class="todo-inline">fill in from the readout: __% same sample at N = 5,
+      __% at N = 1,000</span>.</p>
 
-    <!-- ============ 5. Real images ============ -->
-    <h2>Does this survive in real images?</h2>
+    <h2>Real images: CIFAR-10</h2>
+    <p>In 3,072 dimensions the result flips. With the standard image schedule (T = 1000), every sample collapsed for
+      every <i>N</i> from 10 to 50,000, and each final sample sat at distance 0.000 from a training image: exact copies
+      (Figure 4). Comparing by signal-to-noise ratio, since the schedules differ: with more training points the lock-on comes later: the median \(t_C\) moved from 650 to 500 (SNR 0.014 to 0.085),
+      so more denoising is needed before one image wins. Two perfect denoisers built from disjoint halves of CIFAR-10
+      return completely different images from the same noise (Figure 5). Biroli et al. show that, with the exact
+      empirical score, avoiding this collapse takes a training set exponentially large in the dimension.</p>
     <figure class="static">
       <img src="assets/fig3_weight_vs_snr.png" alt="Median largest posterior weight on one training point against signal-to-noise ratio, one line per training set size, for the 1D lab mixture and for CIFAR-10" loading="lazy">
-      <figcaption><b>Figure 3.</b> Median (over samples) of the largest posterior weight on a single training point,
-        against the signal-to-noise ratio ᾱ<sub>t</sub>/(1−ᾱ<sub>t</sub>); sampling runs left to right. One line per N.
-        Left: 1D lab mixture with the lab schedule. Right: CIFAR-10 with the standard linear schedule (T = 1000, 50 DDIM steps).</figcaption>
+      <figcaption><b>Figure 3.</b> Median largest posterior weight on one training point against the signal-to-noise
+        ratio ᾱ<sub>t</sub>/(1−ᾱ<sub>t</sub>), one line per N; sampling runs left to right. Left: 1D, lab schedule.
+        Right: CIFAR-10, linear schedule (T = 1000, 50 DDIM steps).</figcaption>
     </figure>
     <figure class="static">
       <img src="assets/fig4_filmstrip.png" alt="The denoiser's estimate of the clean image at increasing signal-to-noise ratio for four CIFAR-10 samples, next to each final sample and its nearest training image" loading="lazy">
@@ -74,19 +96,22 @@
     </figure>
     <figure class="static">
       <img src="assets/fig5_disjoint_cifar.png" alt="Final samples of two perfect denoisers built from disjoint halves of CIFAR-10, started from the same eight noises" loading="lazy">
-      <figcaption><b>Figure 5.</b> Figure 2's test on CIFAR-10: two perfect denoisers built from disjoint halves of the
-        training set (25,000 images each), same eight starting noises, DDIM.</figcaption>
+      <figcaption><b>Figure 5.</b> Figure 2's test on CIFAR-10: perfect denoisers built from disjoint halves (25,000
+        images each), same eight starting noises.</figcaption>
     </figure>
-    <div class="todo">What changes when x has 3,072 dimensions instead of one?</div>
 
-    <!-- ============ 6. So what ============ -->
     <h2>So what?</h2>
-    <div class="todo">Speciation vs collapse: two different moments on the same t axis. Your idea about regenerating
-      images, and how it relates to SDEdit (lecture slide 45).</div>
+    <p>Two decisions sit on the same time axis: <b>speciation</b>, when a sample commits to a mode, roughly when the
+      added noise stops covering the gaps between modes, and <b>collapse</b>, when it commits to one training point.
+      When I regenerate an image with the same prompt to pick a good one, the steps before a branch point \(t_b\) could
+      be shared. Branching later saves more compute but leaves less diversity, and adding noise after the decision does
+      not buy diversity back. SDEdit (lecture slide 45) makes the same trade-off when it picks \(t_0\).</p>
 
-    <!-- ============ 7. Limits ============ -->
     <h2>What this toy cannot show</h2>
-    <div class="todo">Limits of a 1D, closed-form setting. What would you test next?</div>
+    <p>Strictly, this post measures when diffusion locks onto a training example; generalization is only its
+      complement under my definition. The perfect denoiser is not a trained network: real networks produce new images
+      where this model copies (Kadkhodaie et al.; Bonnaire et al.), so the interesting part is how they fall short of
+      perfect. Next I would push the 1D sweep to <i>N</i> = 10<sup>5</sup> and test whether the samples match the mixture.</p>
   </article>
 
   <section id="references">
@@ -108,7 +133,7 @@
 
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
-        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+        onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]});"></script>
 <script src="js/diffusion-core.js"></script>
 <script src="js/demos.js"></script>
 </body>
