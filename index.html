@@ -14,7 +14,7 @@
   <header class="post-header">
     <h1>When Diffusion Locks Onto a Training Example</h1>
     <p class="dek">As the training set grows, when does a perfectly trained denoiser lock onto a single training point, and how does that moment move?</p>
-    <div class="byline">Jeonghyeon Moon · Principles of Deep Learning (POSTECH, Fall 2026) · December 2026</div>
+    <div class="byline">Jeonghyeon Moon · POSTECH, Fall 2026</div>
   </header>
 
   <article>
@@ -68,8 +68,7 @@
 
     <figure class="demo">
       <div data-demo="disjoint" data-n="3"></div>
-      <figcaption><b>Figure 3.</b> Two denoisers from disjoint training sets, same 300 noises, DDIM. Left: final samples,
-        A vs B (diagonal = same sample). Right: one noise through both (click a dot).</figcaption>
+      <figcaption><b>Figure 3.</b> Two denoisers from disjoint training sets, same 300 noises, DDIM. Dots on the diagonal mean the same sample; click one to follow it on the right.</figcaption>
     </figure>
 
     <h2>Same noise, different data</h2>
@@ -85,7 +84,7 @@
       sharpens, and lock-on is stronger at every <i>N</i>: even at 1,000, the 2D median top weight is seven times the 1D one.</p>
     <figure class="demo">
       <div data-demo="twod"></div>
-      <figcaption><b>Figure 4.</b> 2D training points and 500 generated samples from the sweep; readouts compare with 1D.</figcaption>
+      <figcaption><b>Figure 4.</b> 2D training points and 500 samples; readouts compare with 1D.</figcaption>
     </figure>
 
     <h2>Real images: CIFAR-10</h2>
@@ -96,8 +95,7 @@
       return completely different images from the same noise (Figure 7). Keeping the spacing below the noise costs exponentially more points as the dimension grows; Biroli et al. make this precise.</p>
     <figure class="static">
       <img src="assets/fig3_weight_vs_snr.png" alt="Median largest posterior weight on one training point against signal-to-noise ratio, one line per training set size, for the 1D lab mixture and for CIFAR-10" loading="lazy">
-      <figcaption><b>Figure 5.</b> Median top posterior weight against SNR (sampling runs left to right), one line per N.
-        Left: 1D, lab schedule. Right: CIFAR-10, linear schedule, 50 DDIM steps.</figcaption>
+      <figcaption><b>Figure 5.</b> Median top posterior weight vs SNR, one line per N. Left: 1D, lab schedule; right: CIFAR-10, linear schedule.</figcaption>
     </figure>
     <figure class="static">
       <img src="assets/fig4_filmstrip.png" alt="The denoiser's estimate of the clean image at increasing signal-to-noise ratio for four CIFAR-10 samples, next to each final sample and its nearest training image" loading="lazy">
@@ -135,7 +133,7 @@
     </ol>
   </section>
 
-  <footer>Source code, the CIFAR-10 notebook and the numerical checks behind the figures: <a href="https://github.com/qxxiit/where-diffusion-generalizes">github.com/qxxiit/where-diffusion-generalizes</a>.</footer>
+  <footer>Code: <a href="https://github.com/qxxiit/where-diffusion-generalizes">github.com/qxxiit/where-diffusion-generalizes</a></footer>
 </main>
 
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>

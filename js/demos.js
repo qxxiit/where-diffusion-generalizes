@@ -112,8 +112,8 @@
       this.thSel = $('select', { 'aria-label': 'collapse threshold' });
       for (const v of [0.75, 0.9, 0.99]) { const o = $('option', { value: v }, String(v)); if (v === this.state.theta) o.selected = true; this.thSel.append(o); }
       thLab.append(this.thSel);
-      const zoom = segmented([[String(T), 'All 100 steps'], ['20', 'Zoom: t ≤ 20']], String(this.state.tView));
-      const bData = $('button', { type: 'button', class: 'btn' }, 'New training set');
+      const zoom = segmented([[String(T), 'All steps'], ['20', 'Zoom: t ≤ 20']], String(this.state.tView));
+      const bData = $('button', { type: 'button', class: 'btn' }, 'New data');
       const bNoise = $('button', { type: 'button', class: 'btn' }, 'New noise');
       controls.append(this.sl.wrap, samp.seg, zoom.seg, thLab, bData, bNoise);
 
@@ -348,14 +348,14 @@
     build() {
       const controls = $('div', { class: 'controls' });
       this.sl = slider('Each set', this.state.nIdx);
-      const bData = $('button', { type: 'button', class: 'btn' }, 'New training sets');
+      const bData = $('button', { type: 'button', class: 'btn' }, 'New data');
       const bNoise = $('button', { type: 'button', class: 'btn' }, 'New noise');
       controls.append(this.sl.wrap, bData, bNoise);
       this.legend = $('div', { class: 'legend' });
       const plots = $('div', { class: 'plots-2' });
       const left = $('div'), right = $('div');
-      left.append($('div', { class: 'plot-title' }, 'Final samples: A vs B, one dot per noise'));
-      right.append($('div', { class: 'plot-title' }, 'One noise through both models'));
+      left.append($('div', { class: 'plot-title' }, 'Final samples, A vs B'));
+      right.append($('div', { class: 'plot-title' }, 'One noise, both models'));
       this.wrapA = $('div', { class: 'plotwrap' }); this.wrapB = $('div', { class: 'plotwrap' });
       this.cvS = $('canvas', { role: 'img', 'aria-label': 'Scatter of model A output against model B output for the same noise' });
       this.cvT = $('canvas', { role: 'img', 'aria-label': 'Trajectories of model A and model B from the same starting noise' });
