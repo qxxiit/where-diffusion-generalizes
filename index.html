@@ -62,11 +62,10 @@
     <p>The last update explains why it is so late. It adds no fresh noise, so \(z_0=\hat{x}_0(z_1)\): the output is a
       weighted average of training points blurred over a width of about \(\sqrt{\beta}\approx 0.12\). If neighbouring
       training points are farther apart than that, one point dominates; if they are closer, the sample lands between them.</p>
-    <p>Landing between training points is weak evidence of generalization, though. A fairer baseline is a fresh sample
-      from the true mixture: how far is it from its nearest training point? Generated samples sit 0.015 from their
-      nearest training point at <i>N</i> = 20, against 0.021 for fresh samples, and 0.006 against 0.010 at
-      <i>N</i> = 100: closer than real data, but not copies. In 1D I cannot tell this apart from blurring the training
-      set, and whether the samples reproduce the mixture is a separate question.</p>
+    <p>Landing between training points is weak evidence of generalization. A fairer baseline is a fresh sample from
+      the true mixture: generated samples sit 0.015 from their nearest training point at <i>N</i> = 20, fresh ones 0.021
+      (0.006 vs 0.010 at <i>N</i> = 100): closer than real data, but not copies. In 1D this is indistinguishable from
+      blurring the training set.</p>
 
     <figure class="demo">
       <div data-demo="disjoint" data-n="3"></div>
@@ -81,8 +80,10 @@
       99% at <i>N</i> = 1,000.</p>
 
     <h2>One more dimension</h2>
-    <p>Same denoiser, sampler, schedule and \(\theta\), with each coordinate drawn independently from the 1D mixture.
-      <span class="todo-inline">your one-sentence reading of the 2D vs 1D readouts</span></p>
+    <p>Same denoiser, sampler, schedule and \(\theta\); each coordinate is drawn from the 1D mixture. <i>N</i> points
+      spread over a range \(R\) sit about \(R/N\) apart in 1D but \(R/\sqrt{N}\) in 2D, ten times farther at
+      <i>N</i> = 100, while the last noise level is unchanged. The noise no longer fills the gaps, the softmax
+      sharpens, and lock-on is stronger at every <i>N</i>: even at 1,000, the 2D median top weight is seven times the 1D one.</p>
     <figure class="demo">
       <div data-demo="twod"></div>
       <figcaption><b>Figure 4.</b> 2D training points and 500 generated samples from the sweep; readouts compare with 1D.</figcaption>
@@ -93,8 +94,7 @@
       every <i>N</i> from 10 to 50,000, and each final sample sat at distance 0.000 from a training image: exact copies
       (Figure 6). By signal-to-noise ratio, the lock-on comes later with more training points: the median \(t_C\) moved from 650 to 500 (SNR 0.014 to 0.085),
       so more denoising is needed before one image wins. Two perfect denoisers built from disjoint halves of CIFAR-10
-      return completely different images from the same noise (Figure 7). Biroli et al. show that, with the exact
-      empirical score, avoiding this collapse takes a training set exponentially large in the dimension.</p>
+      return completely different images from the same noise (Figure 7). Keeping the spacing below the noise costs exponentially more points as the dimension grows; Biroli et al. make this precise.</p>
     <figure class="static">
       <img src="assets/fig3_weight_vs_snr.png" alt="Median largest posterior weight on one training point against signal-to-noise ratio, one line per training set size, for the 1D lab mixture and for CIFAR-10" loading="lazy">
       <figcaption><b>Figure 5.</b> Median top posterior weight against SNR (sampling runs left to right), one line per N.
@@ -110,15 +110,14 @@
     </figure>
 
     <h2>So what?</h2>
-    <p>Two decisions sit on the same time axis: <b>speciation</b>, when a sample commits to a mode, roughly when the
-      added noise stops covering the gaps between modes, and <b>collapse</b>, when it commits to one training point.
-      When I regenerate an image with the same prompt to pick a good one, the steps before a branch point \(t_b\) could
-      be shared. Branching later saves more compute but leaves less diversity, and adding noise after the decision does
-      not buy diversity back. SDEdit (lecture slide 45) makes the same trade-off when it picks \(t_0\).</p>
+    <p>Across 1D, 2D and CIFAR-10, when a sample locks on is set by one ratio: the noise level against the spacing
+      between training points. The same ratio at a coarser scale marks <b>speciation</b>, when the noise stops covering
+      the gaps between modes. If regenerations with one prompt shared their steps up to a branch point \(t_b\), branching
+      later would save compute but leave less diversity, and noise added afterwards would not buy it back. SDEdit
+      (lecture slide 45) faces the same trade-off when it picks \(t_0\).</p>
 
     <h2>What this toy cannot show</h2>
-    <p>This post measures when diffusion locks onto a training example; generalization is only its
-      complement under my definition. The perfect denoiser is not a trained network: real networks produce new images
+    <p>A collapse rate of 0% only says that memorization has weakened; it is not evidence of generalization. The perfect denoiser is not a trained network: real networks produce new images
       where this model copies (Kadkhodaie et al.; Bonnaire et al.), so the interesting part is how they fall short of
       perfect. Next I would push the 1D sweep to <i>N</i> = 10<sup>5</sup> and test whether the samples match the mixture.</p>
   </article>
