@@ -1,4 +1,4 @@
-# Where a Diffusion Model Starts to Generalize
+# When Diffusion Locks Onto a Training Example
 
 Interactive blog post for *Principles of Deep Learning* (POSTECH, Fall 2026).
 

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Where a Diffusion Model Starts to Generalize</title>
+  <title>When Diffusion Locks Onto a Training Example</title>
   <meta name="claude:search" content="An interactive blog post about memorization and generalization in diffusion models. Readers drag a training-set-size slider and watch 1D sampling trajectories collapse onto training points, and compare two models trained on disjoint data from the same noise. Explorable explanation in the style of Distill.">
   <meta name="description" content="An interactive look at when a diffusion model stops copying its training data.">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
@@ -12,7 +12,7 @@
 <body>
 <main>
   <header class="post-header">
-    <h1>Where a Diffusion Model Starts to Generalize</h1>
+    <h1>When Diffusion Locks Onto a Training Example</h1>
     <p class="dek">As the training set grows, when does a perfectly trained denoiser lock onto a single training point, and how does that moment move?</p>
     <div class="byline">Jeonghyeon Moon · Principles of Deep Learning (POSTECH, Fall 2026) · December 2026</div>
   </header>
@@ -108,7 +108,7 @@
       not buy diversity back. SDEdit (lecture slide 45) makes the same trade-off when it picks \(t_0\).</p>
 
     <h2>What this toy cannot show</h2>
-    <p>Strictly, this post measures when diffusion locks onto a training example; generalization is only its
+    <p>This post measures when diffusion locks onto a training example; generalization is only its
       complement under my definition. The perfect denoiser is not a trained network: real networks produce new images
       where this model copies (Kadkhodaie et al.; Bonnaire et al.), so the interesting part is how they fall short of
       perfect. Next I would push the 1D sweep to <i>N</i> = 10<sup>5</sup> and test whether the samples match the mixture.</p>
