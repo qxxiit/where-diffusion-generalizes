@@ -79,7 +79,7 @@
     <h2>Real images: CIFAR-10</h2>
     <p>In 3,072 dimensions the result flips. With the standard image schedule (T = 1000), every sample collapsed for
       every <i>N</i> from 10 to 50,000, and each final sample sat at distance 0.000 from a training image: exact copies
-      (Figure 4). Comparing by signal-to-noise ratio, since the schedules differ: with more training points the lock-on comes later: the median \(t_C\) moved from 650 to 500 (SNR 0.014 to 0.085),
+      (Figure 4). Comparing by signal-to-noise ratio, since the schedules differ, the lock-on comes later with more training points: the median \(t_C\) moved from 650 to 500 (SNR 0.014 to 0.085),
       so more denoising is needed before one image wins. Two perfect denoisers built from disjoint halves of CIFAR-10
       return completely different images from the same noise (Figure 5). Biroli et al. show that, with the exact
       empirical score, avoiding this collapse takes a training set exponentially large in the dimension.</p>
@@ -128,7 +128,7 @@
     </ol>
   </section>
 
-  <footer>Source code, the CIFAR-10 notebook and the numerical checks behind the figures: <a href="#">GitHub repository (link)</a>.</footer>
+  <footer>Source code, the CIFAR-10 notebook and the numerical checks behind the figures: <a href="https://github.com/qxxiit/where-diffusion-generalizes">github.com/qxxiit/where-diffusion-generalizes</a>.</footer>
 </main>
 
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
