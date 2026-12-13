@@ -7,9 +7,10 @@ Interactive blog post for *Principles of Deep Learning* (POSTECH, Fall 2026).
 index.html               the post
 css/style.css            page and figure styles (light + dark)
 js/diffusion-core.js     the math: data, schedule, exact denoiser, DDPM / DDIM samplers (no DOM)
-js/demos.js              Figure 1 (trajectories + N slider) and Figure 2 (disjoint training sets)
+js/demos.js              Fig. 1 (two training points), Fig. 2 (trajectories + N slider), Fig. 3 (disjoint sets), Fig. 4 (2D)
 verify/                  checks that the JS math matches an independent numpy implementation
-experiments/             CIFAR-10 notebook (perfectly trained denoiser), with outputs
+experiments/             CIFAR-10 notebook (perfectly trained denoiser), with outputs;
+                         run2d.py + user_functions.py: the 1D vs 2D sweep behind Figure 4 (js/data2d.js)
 assets/                  figures produced by the notebook
 tools/wordcount.py       word count of the post (limit 1,200, references excluded)
 ```

@@ -24,8 +24,8 @@
       give the training points back.</p>
     <p>So instead of asking why real models generalize, I ask a narrower question. Along one sampling path, when does
       the perfect denoiser start to put lasting weight on a single training point, and how does that moment move as
-      the number of training points <i>N</i> grows? I start in 1D, where the true distribution is known, and then
-      repeat the experiment on CIFAR-10.</p>
+      the number of training points <i>N</i> grows? I start in 1D, where the true distribution is known, then move
+      to 2D and CIFAR-10.</p>
 
     <h2>The perfectly trained denoiser</h2>
     <p>No network is trained. Pick a training point uniformly from \(x_1,\dots,x_N\) and noise it:
@@ -36,14 +36,19 @@
       average of these, which rearranges to</p>
     $$\hat{x}_0(y)=\sum_{i=1}^{N} w_i\,x_i,\qquad
       w_i=\operatorname{softmax}_i\!\left(-\frac{\lVert y-\sqrt{\bar\alpha_t}\,x_i\rVert^2}{2(1-\bar\alpha_t)}\right).$$
+    <figure class="demo">
+      <div data-demo="twopoint"></div>
+      <figcaption><b>Figure 1.</b> The left point is the likelier source of the noisy point, yet the denoiser returns the
+        weighted average. Play, drag the noisy point, or change the noise.</figcaption>
+    </figure>
+
     <p>I use this instead of the lab's lookup table, which averages the noise observed in bins of \(z_t\): with a
       small <i>N</i> most bins are empty or nearly so, and that error would mix with the effect I want to measure.</p>
 
     <figure class="demo">
       <div data-demo="trajectory" data-n="6"></div>
-      <figcaption><b>Figure 1.</b> Orange lines run from Gaussian noise (t = 100, bottom) to samples (t = 0, top) under
-        the perfect denoiser for N training points (ticks). Dots mark collapse steps; the top strip compares samples with
-        the true distribution. Drag N; hover a line for its weights.</figcaption>
+      <figcaption><b>Figure 2.</b> Orange lines run from Gaussian noise (t = 100, bottom) to samples (t = 0, top) for N
+        training points (ticks); dots mark collapse steps. Drag N; hover a line.</figcaption>
     </figure>
 
     <h2>Where the samples collapse</h2>
@@ -65,39 +70,43 @@
 
     <figure class="demo">
       <div data-demo="disjoint" data-n="3"></div>
-      <figcaption><b>Figure 2.</b> Two denoisers built from disjoint training sets of size N get the same 300 starting
-        noises and sample with DDIM. Left: final sample of A against B; dots on the diagonal mean the same sample.
-        Right: one noise through both models (click a dot).</figcaption>
+      <figcaption><b>Figure 3.</b> Two denoisers from disjoint training sets, same 300 noises, DDIM. Left: final samples,
+        A vs B (diagonal = same sample). Right: one noise through both (click a dot).</figcaption>
     </figure>
 
     <h2>Same noise, different data</h2>
     <p>Kadkhodaie et al. trained two networks on disjoint halves of a dataset; given the same noise, with enough data
-      both produced nearly the same image. Figure 2 runs this test on the perfect denoiser. I expected the dots to move
+      both produced nearly the same image. Figure 3 runs this test on the perfect denoiser. I expected the dots to move
       onto the diagonal as <i>N</i> grows, and they do: 8% of starting noises give the same sample at <i>N</i> = 5,
       99% at <i>N</i> = 1,000.</p>
+
+    <h2>One more dimension</h2>
+    <p>Same denoiser, sampler, schedule and \(\theta\), with each coordinate drawn independently from the 1D mixture.
+      <span class="todo-inline">your one-sentence reading of the 2D vs 1D readouts</span></p>
+    <figure class="demo">
+      <div data-demo="twod"></div>
+      <figcaption><b>Figure 4.</b> 2D training points and 500 generated samples from the sweep; readouts compare with 1D.</figcaption>
+    </figure>
 
     <h2>Real images: CIFAR-10</h2>
     <p>In 3,072 dimensions the result flips. With the standard image schedule (T = 1000), every sample collapsed for
       every <i>N</i> from 10 to 50,000, and each final sample sat at distance 0.000 from a training image: exact copies
-      (Figure 4). Comparing by signal-to-noise ratio, since the schedules differ, the lock-on comes later with more training points: the median \(t_C\) moved from 650 to 500 (SNR 0.014 to 0.085),
+      (Figure 6). By signal-to-noise ratio, the lock-on comes later with more training points: the median \(t_C\) moved from 650 to 500 (SNR 0.014 to 0.085),
       so more denoising is needed before one image wins. Two perfect denoisers built from disjoint halves of CIFAR-10
-      return completely different images from the same noise (Figure 5). Biroli et al. show that, with the exact
+      return completely different images from the same noise (Figure 7). Biroli et al. show that, with the exact
       empirical score, avoiding this collapse takes a training set exponentially large in the dimension.</p>
     <figure class="static">
       <img src="assets/fig3_weight_vs_snr.png" alt="Median largest posterior weight on one training point against signal-to-noise ratio, one line per training set size, for the 1D lab mixture and for CIFAR-10" loading="lazy">
-      <figcaption><b>Figure 3.</b> Median largest posterior weight on one training point against the signal-to-noise
-        ratio ᾱ<sub>t</sub>/(1−ᾱ<sub>t</sub>), one line per N; sampling runs left to right. Left: 1D, lab schedule.
-        Right: CIFAR-10, linear schedule (T = 1000, 50 DDIM steps).</figcaption>
+      <figcaption><b>Figure 5.</b> Median top posterior weight against SNR (sampling runs left to right), one line per N.
+        Left: 1D, lab schedule. Right: CIFAR-10, linear schedule, 50 DDIM steps.</figcaption>
     </figure>
     <figure class="static">
       <img src="assets/fig4_filmstrip.png" alt="The denoiser's estimate of the clean image at increasing signal-to-noise ratio for four CIFAR-10 samples, next to each final sample and its nearest training image" loading="lazy">
-      <figcaption><b>Figure 4.</b> The model's current guess of the clean image, x̂<sub>0</sub>, along four sampling paths
-        (columns: noise level σ<sub>t</sub>), then the final sample and the nearest CIFAR-10 training image.</figcaption>
+      <figcaption><b>Figure 6.</b> x̂<sub>0</sub> along four CIFAR-10 sampling paths, the final sample, and its nearest training image.</figcaption>
     </figure>
     <figure class="static">
       <img src="assets/fig5_disjoint_cifar.png" alt="Final samples of two perfect denoisers built from disjoint halves of CIFAR-10, started from the same eight noises" loading="lazy">
-      <figcaption><b>Figure 5.</b> Figure 2's test on CIFAR-10: perfect denoisers built from disjoint halves (25,000
-        images each), same eight starting noises.</figcaption>
+      <figcaption><b>Figure 7.</b> Figure 3's test on CIFAR-10: disjoint halves (25,000 images each), same eight noises.</figcaption>
     </figure>
 
     <h2>So what?</h2>
@@ -135,6 +144,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
         onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]});"></script>
 <script src="js/diffusion-core.js"></script>
+<script src="js/data2d.js"></script>
 <script src="js/demos.js"></script>
 </body>
 </html>

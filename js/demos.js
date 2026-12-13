@@ -106,7 +106,7 @@
     build() {
       const r = this.root;
       const controls = $('div', { class: 'controls' });
-      this.sl = slider('Training set size', this.state.nIdx);
+      this.sl = slider('Training set', this.state.nIdx);
       const samp = segmented([['ddpm', 'DDPM (σ<sub>t</sub>=√β)'], ['ddim', 'DDIM (σ<sub>t</sub>=0)']], this.state.mode);
       const thLab = $('label', null, 'Collapse threshold θ');
       this.thSel = $('select', { 'aria-label': 'collapse threshold' });
@@ -172,8 +172,8 @@
     renderLegend() {
       const th = theme(this.root), finite = this.N !== Infinity;
       this.legend.innerHTML =
-        `<span><i style="border-color:${th.s2}"></i>sampling trajectories (24 of ${this.M})</span>` +
-        `<span><i class="box" style="background:rgb(${th.ramp[4].join(',')})"></i>density of z<sub>t</sub> implied by the training set</span>` +
+        `<span><i style="border-color:${th.s2}"></i>trajectories</span>` +
+        `<span><i class="box" style="background:rgb(${th.ramp[4].join(',')})"></i>density of z<sub>t</sub></span>` +
         (finite ? `<span><i class="tick" style="border-color:${th.ink}"></i>training points</span>` +
           `<span><i class="dot" style="background:${th.ink}"></i>collapse step</span>` : '') +
         `<span><i class="box" style="background:${rgba(th.s2, 0.45)}"></i>final samples</span>` +
@@ -181,15 +181,15 @@
     }
     renderReadouts() {
       if (this.N === Infinity) {
-        this.readouts.innerHTML = '<div><b>—</b>no training set: this is the true data distribution</div>';
+        this.readouts.innerHTML = '<div><b>—</b>true distribution</div>';
         return;
       }
       const tcs = this.tc.filter((v) => v !== null);
       const pct = (100 * tcs.length / this.M).toFixed(0);
       const med = C.median(tcs);
       this.readouts.innerHTML =
-        `<div><b>${pct}%</b>of ${this.M} samples collapse onto one training point</div>` +
-        `<div><b>${med === null ? '—' : 't = ' + Math.round(med)}</b>median collapse step (of those that collapse)</div>`;
+        `<div><b>${pct}%</b>collapse</div>` +
+        `<div><b>${med === null ? '—' : 't = ' + Math.round(med)}</b>median collapse step</div>`;
     }
     layout() {
       const W = this.root.clientWidth;
@@ -347,15 +347,15 @@
     }
     build() {
       const controls = $('div', { class: 'controls' });
-      this.sl = slider('Each training set has', this.state.nIdx);
+      this.sl = slider('Each set', this.state.nIdx);
       const bData = $('button', { type: 'button', class: 'btn' }, 'New training sets');
       const bNoise = $('button', { type: 'button', class: 'btn' }, 'New noise');
       controls.append(this.sl.wrap, bData, bNoise);
       this.legend = $('div', { class: 'legend' });
       const plots = $('div', { class: 'plots-2' });
       const left = $('div'), right = $('div');
-      left.append($('div', { class: 'plot-title' }, 'Final sample of model A vs model B, one dot per starting noise'));
-      right.append($('div', { class: 'plot-title' }, 'The selected noise, followed through both models'));
+      left.append($('div', { class: 'plot-title' }, 'Final samples: A vs B, one dot per noise'));
+      right.append($('div', { class: 'plot-title' }, 'One noise through both models'));
       this.wrapA = $('div', { class: 'plotwrap' }); this.wrapB = $('div', { class: 'plotwrap' });
       this.cvS = $('canvas', { role: 'img', 'aria-label': 'Scatter of model A output against model B output for the same noise' });
       this.cvT = $('canvas', { role: 'img', 'aria-label': 'Trajectories of model A and model B from the same starting noise' });
@@ -393,18 +393,18 @@
     renderLegend() {
       const th = theme(this.root), finite = this.N !== Infinity;
       this.legend.innerHTML =
-        `<span><i style="border-color:${th.s1}"></i>model A${finite ? ' · its training points' : ''}</span>` +
-        `<span><i class="dash" style="border-color:${th.s2}"></i>model B${finite ? ' · its training points' : ''}</span>` +
-        `<span><i class="dot" style="background:${th.ink}"></i>one starting noise z<sub>T</sub></span>` +
+        `<span><i style="border-color:${th.s1}"></i>model A</span>` +
+        `<span><i class="dash" style="border-color:${th.s2}"></i>model B</span>` +
+        `<span><i class="dot" style="background:${th.ink}"></i>one noise</span>` +
         `<span><i class="dash" style="border-color:${th.axis}"></i>x<sub>A</sub> = x<sub>B</sub></span>`;
     }
     renderReadouts() {
       const same = this.diff.filter((d) => d < this.DELTA).length;
       const sp = this.split.filter((v) => v !== null), med = C.median(sp);
       this.readouts.innerHTML =
-        `<div><b>${(100 * same / this.M).toFixed(0)}%</b>of noises give the same sample (|x<sub>A</sub> − x<sub>B</sub>| &lt; ${this.DELTA})</div>` +
+        `<div><b>${(100 * same / this.M).toFixed(0)}%</b>same sample</div>` +
         `<div><b>${fmt(C.median(this.diff))}</b>median |x<sub>A</sub> − x<sub>B</sub>|</div>` +
-        `<div><b>${med === null ? '—' : 't = ' + Math.round(med)}</b>median step after which the paths stay apart (gap &gt; ${this.DELTA})</div>`;
+        `<div><b>${med === null ? '—' : 't = ' + Math.round(med)}</b>median split step</div>`;
     }
     draw() {
       if (!this.rA) return;
@@ -514,12 +514,188 @@
     }
   }
 
+  // =====================================================================
+  // Two training points: the denoiser returns a weighted average, not the likelier point
+  // =====================================================================
+  class TwoPointDemo {
+    constructor(root) {
+      this.root = root;
+      this.x1 = -1; this.x2 = 1;            // training points
+      this.sigma = 0.51;                     // noise level sigma_t (blur width h ≈ 0.6 in data units)
+      this.c = -0.153;                       // noisy point in data units, z_t / sqrt(alpha_bar_t): weights 70% / 30%
+      this.anim = 1;                         // 0..1 progress of the explanation; 1 = finished
+      const controls = $('div', { class: 'controls' });
+      const play = $('button', { type: 'button', class: 'btn' }, '▶ Play');
+      const lab = $('label', null, 'noise σ<sub>t</sub>');
+      this.sl = $('input', { type: 'range', min: 0.15, max: 0.9, step: 0.01, value: this.sigma, 'aria-label': 'noise level' });
+      lab.append(this.sl);
+      controls.append(play, lab);
+      this.wrap = $('div', { class: 'plotwrap' });
+      this.cv = $('canvas', { role: 'img', 'aria-label': 'Two training points, a noisy point, and the denoiser output between them' });
+      this.wrap.append(this.cv);
+      root.append(controls, this.wrap);
+      play.addEventListener('click', () => this.play());
+      this.sl.addEventListener('input', () => { this.sigma = +this.sl.value; this.anim = 1; this.draw(); });
+      const drag = (e) => { const r = this.cv.getBoundingClientRect(); this.c = Math.max(-2, Math.min(2, this.xinv(e.clientX - r.left))); this.anim = 1; this.draw(); };
+      this.cv.addEventListener('pointerdown', (e) => { this.dragging = true; this.cv.setPointerCapture(e.pointerId); drag(e); });
+      this.cv.addEventListener('pointermove', (e) => { if (this.dragging) drag(e); });
+      this.cv.addEventListener('pointerup', () => { this.dragging = false; });
+      new ResizeObserver(debounceFrame(() => this.draw())).observe(root);
+      if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => this.draw());
+      this.draw();
+    }
+    play() {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { this.anim = 1; this.draw(); return; }
+      const start = performance.now(), dur = 4200;
+      cancelAnimationFrame(this.raf);
+      const tick = (now) => { this.anim = Math.min(1, (now - start) / dur); this.draw(); if (this.anim < 1) this.raf = requestAnimationFrame(tick); };
+      this.raf = requestAnimationFrame(tick);
+    }
+    weights() {
+      const h = this.sigma / Math.sqrt(1 - this.sigma * this.sigma);
+      const l1 = -((this.c - this.x1) ** 2) / (2 * h * h), l2 = -((this.c - this.x2) ** 2) / (2 * h * h), m = Math.max(l1, l2);
+      const e1 = Math.exp(l1 - m), e2 = Math.exp(l2 - m);
+      return { h, w1: e1 / (e1 + e2), w2: e2 / (e1 + e2) };
+    }
+    draw() {
+      const th = theme(this.root), W = this.root.clientWidth, H = 280;
+      const ctx = setupCanvas(this.cv, W, H);
+      const L = 20, R = W - 20, base = H - 84, top = 34;
+      const xs = (x) => L + (x + 2.4) / 4.8 * (R - L);
+      this.xinv = (px) => (px - L) / (R - L) * 4.8 - 2.4;
+      const { h, w1, w2 } = this.weights();
+      const ease = (a, b) => { const u = Math.max(0, Math.min(1, (this.anim - a) / (b - a))); return u * u * (3 - 2 * u); };
+      const pIn = ease(0, 0.18), pBump = ease(0.18, 0.42), pW = ease(0.42, 0.6), pSlide = ease(0.62, 0.9), pNote = ease(0.88, 1);
+      // axis
+      ctx.strokeStyle = th.axis; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(L, base + 0.5); ctx.lineTo(R, base + 0.5); ctx.stroke();
+      // likelihood bumps around each training point, scaled so the larger weight reaches full height
+      const amp = (base - top - 30);
+      // heights at the noisy point are proportional to the weights: draw each bump with peak ∝ 1, then read it at c
+      const peak = (xi) => Math.exp(-((this.c - xi) ** 2) / (2 * h * h));
+      const scale = amp;                     // each bump peaks at the same height; its height at the noisy point ∝ weight
+      const curve = (xi) => {
+        ctx.beginPath();
+        for (let i = 0; i <= 240; i++) {
+          const x = -2.4 + 4.8 * i / 240, y = base - pBump * scale * Math.exp(-((x - xi) ** 2) / (2 * h * h));
+          i ? ctx.lineTo(xs(x), Math.max(top - 10, y)) : ctx.moveTo(xs(x), Math.max(top - 10, y));
+        }
+        ctx.strokeStyle = rgba(th.text2.startsWith('#') ? th.text2 : '#666666', 0.8); ctx.lineWidth = 1.4; ctx.stroke();
+      };
+      if (pBump > 0) { curve(this.x1); curve(this.x2); }
+      // vertical readings at the noisy point
+      const cx = xs(this.c);
+      if (pW > 0) {
+        ctx.setLineDash([3, 3]); ctx.strokeStyle = th.ink; ctx.lineWidth = 1;
+        for (const xi of [this.x1, this.x2]) {
+          const y = base - scale * peak(xi);
+          ctx.beginPath(); ctx.moveTo(cx, base); ctx.lineTo(cx, base - pW * (base - y)); ctx.stroke();
+          ctx.beginPath(); ctx.arc(cx, base - pW * (base - y), 3, 0, 2 * Math.PI); ctx.fillStyle = th.ink; ctx.fill();
+        }
+        ctx.setLineDash([]);
+      }
+      // training points with their weights
+      ctx.font = '600 12px system-ui, sans-serif'; ctx.textAlign = 'center';
+      [[this.x1, w1, 'x₁'], [this.x2, w2, 'x₂']].forEach(([xi, w, name]) => {
+        const px = xs(xi);
+        ctx.fillStyle = th.ink; ctx.fillRect(px - 1.5, base - 12, 3, 24);
+        ctx.textBaseline = 'top'; ctx.fillText(name, px, base + 15);
+        if (pW > 0) {
+          ctx.textBaseline = 'bottom'; ctx.globalAlpha = pW;
+          ctx.fillText(`weight ${Math.round(100 * w)}%`, px, top - 4); ctx.globalAlpha = 1;
+        }
+      });
+      // noisy point
+      if (pIn > 0) {
+        const y = base - 30 * (1 - pIn);
+        ctx.globalAlpha = pIn; ctx.fillStyle = th.ink;
+        ctx.beginPath(); ctx.moveTo(cx, y - 7); ctx.lineTo(cx + 7, y); ctx.lineTo(cx, y + 7); ctx.lineTo(cx - 7, y); ctx.closePath(); ctx.fill();
+        ctx.font = '11px system-ui, sans-serif'; ctx.textBaseline = 'top'; ctx.fillStyle = th.text2;
+        ctx.fillText('noisy point', cx, base + 15); ctx.globalAlpha = 1;
+      }
+      // denoiser output on its own track: starts on the likelier point, slides to the weighted average
+      ctx.strokeStyle = th.grid; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(L, base + 52.5); ctx.lineTo(R, base + 52.5); ctx.stroke();
+      ctx.fillStyle = th.text2; ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+      ctx.fillText('denoiser output', L, base + 47); ctx.textAlign = 'center';
+      if (pSlide > 0) {
+        const xhat = w1 * this.x1 + w2 * this.x2, from = w1 >= w2 ? this.x1 : this.x2;
+        const px = xs(from + pSlide * (xhat - from)), py = base + 52;
+        ctx.beginPath(); ctx.arc(px, py, 7, 0, 2 * Math.PI);
+        ctx.fillStyle = th.s2; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = th.surface; ctx.stroke();
+        if (pNote > 0) {
+          ctx.globalAlpha = pNote; ctx.fillStyle = th.text; ctx.font = '600 12px system-ui, sans-serif'; ctx.textBaseline = 'bottom';
+          const label = `x̂₀ = ${w1.toFixed(2)}·x₁ + ${w2.toFixed(2)}·x₂`;
+          const tw = ctx.measureText(label).width, lx = Math.max(L + tw / 2, Math.min(R - tw / 2, px));
+          ctx.textBaseline = 'top'; ctx.fillText(label, lx, py + 11); ctx.globalAlpha = 1;
+        }
+      }
+    }
+  }
+
+  // =====================================================================
+  // 2D: precomputed sweep (training points vs final samples), switch N with buttons
+  // =====================================================================
+  class TwoDDemo {
+    constructor(root) {
+      this.root = root; this.data = window.DATA2D; this.N = '20';
+      const controls = $('div', { class: 'controls' });
+      const seg = segmented([['20', 'N = 20'], ['100', 'N = 100'], ['1000', 'N = 1,000']], this.N);
+      controls.append(seg.seg);
+      this.legend = $('div', { class: 'legend' });
+      this.wrap = $('div', { class: 'plotwrap' });
+      this.cv = $('canvas', { role: 'img', 'aria-label': '2D training points and generated samples' });
+      this.wrap.append(this.cv);
+      this.readouts = $('div', { class: 'readouts', 'aria-live': 'polite' });
+      root.append(controls, this.legend, this.wrap, this.readouts);
+      seg.buttons.forEach((b) => b.addEventListener('click', () => {
+        seg.buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        this.N = b.dataset.v; this.render();
+      }));
+      new ResizeObserver(debounceFrame(() => this.draw())).observe(root);
+      if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => this.render());
+      this.render();
+    }
+    render() { this.renderLegend(); this.renderReadouts(); this.draw(); }
+    renderLegend() {
+      const th = theme(this.root);
+      this.legend.innerHTML = `<span><i class="dot" style="background:transparent;border:1.5px solid ${th.ink}"></i>training points</span>` +
+        `<span><i class="dot" style="background:${th.s2}"></i>generated samples</span>`;
+    }
+    renderReadouts() {
+      const d = this.data[this.N], o = this.data.oneD[this.N];
+      this.readouts.innerHTML = `<div><b>${d.collapsed}%</b>collapse (1D: ${o.collapsed}%)</div>` +
+        `<div><b>${d.wlast.toFixed(2)}</b>median top weight, last step (1D: ${o.wlast.toFixed(2)})</div>`;
+    }
+    draw() {
+      const th = theme(this.root), d = this.data[this.N];
+      const S = Math.min(this.root.clientWidth, 440), pad = 30, size = S - 2 * pad + 10;
+      const ctx = setupCanvas(this.cv, S, size + pad + 8);
+      const sx = (v) => pad + (v + 3) / 6 * size, sy = (v) => 8 + size - (v + 3) / 6 * size;
+      ctx.strokeStyle = th.grid; ctx.lineWidth = 1;
+      for (let v = -3; v <= 3; v++) {
+        ctx.beginPath(); ctx.moveTo(sx(v) + 0.5, 8); ctx.lineTo(sx(v) + 0.5, 8 + size); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(pad, sy(v) + 0.5); ctx.lineTo(pad + size, sy(v) + 0.5); ctx.stroke();
+      }
+      ctx.fillStyle = th.text2; ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      for (let v = -3; v <= 3; v++) ctx.fillText(String(v).replace('-', '−'), sx(v), 8 + size + 5);
+      ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      for (let v = -3; v <= 3; v++) ctx.fillText(String(v).replace('-', '−'), pad - 6, sy(v));
+      ctx.fillStyle = rgba(th.s2, 0.75);
+      for (const [x, y] of d.samples) { ctx.beginPath(); ctx.arc(sx(x), sy(y), 2.6, 0, 2 * Math.PI); ctx.fill(); }
+      const r = this.N === '1000' ? 2.2 : 4;
+      ctx.strokeStyle = th.ink; ctx.lineWidth = this.N === '1000' ? 1 : 1.5;
+      for (const [x, y] of d.train) { ctx.beginPath(); ctx.arc(sx(x), sy(y), r, 0, 2 * Math.PI); ctx.stroke(); }
+    }
+  }
+
   function init() {
     const demos = [];
     document.querySelectorAll('[data-demo="trajectory"]').forEach((el) => demos.push(new TrajectoryDemo(el)));
     document.querySelectorAll('[data-demo="disjoint"]').forEach((el) => demos.push(new DisjointDemo(el)));
+    document.querySelectorAll('[data-demo="twopoint"]').forEach((el) => demos.push(new TwoPointDemo(el)));
+    if (window.DATA2D) document.querySelectorAll('[data-demo="twod"]').forEach((el) => demos.push(new TwoDDemo(el)));
     // redraw when a host page switches theme through <html data-theme="...">
-    const themeWatch = new MutationObserver(() => demos.forEach((d) => { d.renderLegend(); d.draw(); }));
+    const themeWatch = new MutationObserver(() => demos.forEach((d) => { if (d.renderLegend) d.renderLegend(); d.draw(); }));
     themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
