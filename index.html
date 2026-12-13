@@ -20,8 +20,7 @@
   <article>
     <p>Given a finite training set, the noise-prediction loss of a diffusion model has an exact minimiser: a weighted
       average of the training points (lecture slide 51). It is <em>perfect</em>: no other function has a lower mean
-      squared error over the training points and every Gaussian noise added to them. Yet a model this perfect can only
-      give the training points back.</p>
+      squared error over the training points and every Gaussian noise added to them. Sampled all the way to zero noise, it can only give the training points back.</p>
     <p>So instead of asking why real models generalize, I ask a narrower question. Along one sampling path, when does
       the perfect denoiser start to put lasting weight on a single training point, and how does that moment move as
       the number of training points <i>N</i> grows? I start in 1D, where the true distribution is known, then move
