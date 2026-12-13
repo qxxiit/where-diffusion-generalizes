@@ -51,7 +51,7 @@
       training point keeps a posterior weight of at least \(\theta = 0.9\), and I call that memorization. If even the
       last noisy step fails, the sample never collapses.</p>
     <p>My prediction was that with small <i>N</i> the weight would concentrate on a few points at low noise, leaving
-      narrow peaks around them in the final histogram. The sweep (500 DDIM samples per <i>N</i>, lab schedule)
+      narrow peaks around them in the final histogram. The notebook sweep (500 DDIM samples per <i>N</i>, lab schedule)
       disagreed: collapse is rare and late. At <i>N</i> = 5, 25% of samples collapse; at <i>N</i> = 20 only 43 of 500,
       with a median \(t_C\) of 2; at <i>N</i> = 100, 5 of 500; at <i>N</i> = 1,000, none.</p>
     <p>The last update explains why it is so late. It adds no fresh noise, so \(z_0=\hat{x}_0(z_1)\): the output is a
@@ -73,8 +73,8 @@
     <h2>Same noise, different data</h2>
     <p>Kadkhodaie et al. trained two networks on disjoint halves of a dataset; given the same noise, with enough data
       both produced nearly the same image. Figure 2 runs this test on the perfect denoiser. I expected the dots to move
-      onto the diagonal as <i>N</i> grows: <span class="todo-inline">fill in from the readout: __% same sample at N = 5,
-      __% at N = 1,000</span>.</p>
+      onto the diagonal as <i>N</i> grows, and they do: 8% of starting noises give the same sample at <i>N</i> = 5,
+      99% at <i>N</i> = 1,000.</p>
 
     <h2>Real images: CIFAR-10</h2>
     <p>In 3,072 dimensions the result flips. With the standard image schedule (T = 1000), every sample collapsed for
