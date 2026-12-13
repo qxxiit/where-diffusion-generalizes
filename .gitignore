@@ -1,0 +1,7 @@
+# datasets and local artefacts (CIFAR-10 is downloaded by the notebook, not stored here)
+data/
+*.tar.gz
+.ipynb_checkpoints/
+.DS_Store
+verify/js_run.json
+__pycache__/
